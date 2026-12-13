@@ -1,0 +1,19 @@
+//Oporavak varDecl i Assign
+
+program test302
+
+	int a,b,c,i;
+	
+
+	int niz[],niz2[],niz3[];
+	int matrica[][];
+	
+	int fs;
+	int *s[;
+{
+	void main() 
+	{
+		a='c'5cc;
+		return;
+	}
+}

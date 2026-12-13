@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  MJCompiler build. Run from this folder:
+
+    ant runLexer                           generate + compile, then run the lexer on test/test301.mj
+    ant runLexer -Dfile=test/test302.mj    same, on another file
+    ant compile                            regenerate lexer and parser, compile everything into out/
+    ant runObj                             disassemble and run test/program.obj
+    ant clean                              delete compiled classes
+    ant -p                                 list all targets
+-->
+<project name="microjava-compiler" default="compile" basedir=".">
+
+	<property name="pkg.dir" value="src/rs/ac/bg/etf/pp1"/>
+	<property name="out.dir" value="out"/>
+	<property name="file"    value="test/test301.mj"/>
+	<property name="obj"     value="test/program.obj"/>
+
+	<!-- JDK used to compile and run everything. Ant itself runs on JAVA_HOME, which is JDK 8 on
+	     this machine, but the code uses 'var' (Java 10+), so point this at a newer JDK.
+	     Override for one run with: ant -Djdk.home="C:/path/to/jdk" ... -->
+	<property name="jdk.home"  value="C:/Program Files/Java/jdk-21"/>
+	<property name="java.cmd"  value="${jdk.home}/bin/java"/>
+	<property name="javac.cmd" value="${jdk.home}/bin/javac"/>
+
+	<path id="libs">
+		<fileset dir="lib" includes="*.jar"/>
+	</path>
+
+
+	<!-- ===== 1. Generate Java sources from spec/ ===== -->
+
+	<target name="lexerGen" description="Generate Yylex.java from spec/mjlexer.lex">
+		<java jar="lib/JFlex.jar" fork="true" jvm="${java.cmd}" dir="${basedir}" failonerror="true">
+			<arg value="-q"/>
+			<arg value="-d"/>
+			<arg value="${pkg.dir}"/>
+			<arg value="spec/mjlexer.lex"/>
+		</java>
+	</target>
+
+	<target name="parserGen" description="Generate MJParser.java, sym.java and the AST classes from spec/mjparser.cup">
+		<!-- Remove the previous output first, so AST classes of deleted grammar rules don't linger.
+		     Only generated files are deleted; the hand-written ones are never touched. -->
+		<delete file="${pkg.dir}/MJParser.java"/>
+		<delete file="${pkg.dir}/sym.java"/>
+		<delete dir="${pkg.dir}/ast"/>
+		<delete file="spec/mjparser_astbuild.cup"/>
+
+		<java jar="lib/cup_v10k.jar" fork="true" jvm="${java.cmd}" dir="${basedir}" failonerror="true">
+			<arg value="-destdir"/>
+			<arg value="${pkg.dir}"/>
+			<arg value="-ast"/>
+			<arg value="src.rs.ac.bg.etf.pp1.ast"/>
+			<arg value="-parser"/>
+			<arg value="MJParser"/>
+			<arg value="-buildtree"/>
+			<arg value="spec/mjparser.cup"/>
+		</java>
+
+		<!-- CUP gives the AST classes the package src.rs.ac.bg.etf.pp1.ast; fix it to rs.ac.bg.etf.pp1.ast -->
+		<replace dir="${pkg.dir}" token="src.rs.ac.bg.etf.pp1.ast" value="rs.ac.bg.etf.pp1.ast"/>
+	</target>
+
+	<target name="generate" depends="lexerGen, parserGen" description="Run both generators"/>
+
+
+	<!-- ===== 2. Compile ===== -->
+
+	<target name="compile" depends="generate" description="Generate, then compile src/ and test/ into out/">
+		<mkdir dir="${out.dir}"/>
+		<javac destdir="${out.dir}" fork="true" executable="${javac.cmd}" includeantruntime="false" encoding="UTF-8" debug="true" nowarn="true">
+			<src path="src"/>
+			<src path="test"/>
+			<classpath refid="libs"/>
+		</javac>
+	</target>
+
+	<target name="clean" description="Delete compiled classes (out/, plus old .class files left in src/)">
+		<delete dir="${out.dir}"/>
+		<delete>
+			<fileset dir="src" includes="**/*.class"/>
+		</delete>
+	</target>
+
+
+	<!-- ===== 3. Run ===== -->
+
+	<target name="runLexer" depends="compile" description="Run only the lexer on a .mj file and log every token (-Dfile=...)">
+		<java classname="rs.ac.bg.etf.pp1.MJTest" fork="true" jvm="${java.cmd}" dir="${basedir}" failonerror="true">
+			<arg value="${file}"/>
+			<classpath>
+				<pathelement location="${out.dir}"/>
+				<pathelement location="config"/>  <!-- log4j.xml -->
+				<path refid="libs"/>
+			</classpath>
+		</java>
+	</target>
+
+	<target name="disasm" description="Disassemble a compiled .obj file (-Dobj=..., default test/program.obj)">
+		<java classname="rs.etf.pp1.mj.runtime.disasm" fork="true" jvm="${java.cmd}" dir="${basedir}" failonerror="true">
+			<arg value="${obj}"/>
+			<classpath refid="libs"/>
+		</java>
+	</target>
+
+	<target name="runObj" depends="disasm" description="Disassemble, then run a .obj file on the MicroJava VM (-Dobj=...)">
+		<java classname="rs.etf.pp1.mj.runtime.Run" fork="true" jvm="${java.cmd}" dir="${basedir}" failonerror="true">
+			<arg value="${obj}"/>
+			<classpath refid="libs"/>
+		</java>
+	</target>
+
+</project>

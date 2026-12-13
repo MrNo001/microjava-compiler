@@ -1,0 +1,26 @@
+# Build output
+bin/
+out/
+*.class
+
+# Logs written on every run
+logs/
+
+# Generated from spec/ by `ant generate` (JFlex + CUP), so not committed:
+#   spec/mjlexer.lex  -> Yylex.java
+#   spec/mjparser.cup -> MJParser.java, sym.java, ast/*, spec/mjparser_astbuild.cup
+src/rs/ac/bg/etf/pp1/Yylex.java
+src/rs/ac/bg/etf/pp1/MJParser.java
+src/rs/ac/bg/etf/pp1/sym.java
+src/rs/ac/bg/etf/pp1/ast/
+spec/mjparser_astbuild.cup
+
+# Compiled MicroJava program (output of running the compiler on a test)
+*.obj
+
+# Word / editor temp files
+~$*
+*.tmp
+
+# Backup JFlex makes when it overwrites Yylex.java
+*~

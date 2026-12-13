@@ -1,0 +1,22 @@
+//Test 302
+
+program test302
+
+{
+
+	int inkrement(int a, int inc) 
+		int pom; 
+	{
+		pom=10;
+		return pom+a+inc;
+	} 
+	
+	
+	void main()
+	{
+	
+		print(inkrement(2,3));
+	
+	}
+}
+
