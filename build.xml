@@ -83,6 +83,18 @@
 		</delete>
 	</target>
 
+	<target name="clean_logs" description="Delete the logs">
+		<delete>
+			<fileset dir="logs" includes="*"></fileset>
+		</delete>
+	</target>
+
+	<target name="clean_bin">
+		<delete dir="bin"></delete>
+	</target>
+
+	<target name="clean_all" depends="clean_bin,clean_logs,clean" description="Clean everything that is generated from source"></target>
+
 
 	<!-- ===== 3. Run ===== -->
 
