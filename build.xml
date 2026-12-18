@@ -34,6 +34,7 @@
 		<java jar="lib/JFlex.jar" fork="true" jvm="${java.cmd}" dir="${basedir}" failonerror="true">
 			<arg value="-q"/>
 			<arg value="-d"/>
+			<arg value="--nobak"/>
 			<arg value="${pkg.dir}"/>
 			<arg value="spec/mjlexer.lex"/>
 		</java>
@@ -76,6 +77,8 @@
 		</javac>
 	</target>
 
+	<!-- ===== 3. Clean ===== -->
+
 	<target name="clean" description="Delete compiled classes (out/, plus old .class files left in src/)">
 		<delete dir="${out.dir}"/>
 		<delete>
@@ -96,7 +99,7 @@
 	<target name="clean_all" depends="clean_bin,clean_logs,clean" description="Clean everything that is generated from source"></target>
 
 
-	<!-- ===== 3. Run ===== -->
+	<!-- ===== 4. Run ===== -->
 
 	<target name="runLexer" depends="compile" description="Run only the lexer on a .mj file and log every token (-Dfile=...)">
 		<java classname="rs.ac.bg.etf.pp1.MJTest" fork="true" jvm="${java.cmd}" dir="${basedir}" failonerror="true">
