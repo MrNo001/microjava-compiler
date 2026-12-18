@@ -33,8 +33,8 @@
 	<target name="lexerGen" description="Generate Yylex.java from spec/mjlexer.lex">
 		<java jar="lib/JFlex.jar" fork="true" jvm="${java.cmd}" dir="${basedir}" failonerror="true">
 			<arg value="-q"/>
-			<arg value="-d"/>
 			<arg value="--nobak"/>
+			<arg value="-d"/>
 			<arg value="${pkg.dir}"/>
 			<arg value="spec/mjlexer.lex"/>
 		</java>
@@ -88,7 +88,7 @@
 
 	<target name="clean_logs" description="Delete the logs">
 		<delete>
-			<fileset dir="logs" includes="*"></fileset>
+			<fileset dir="logs" includes="*" erroronmissingdir="false"></fileset>
 		</delete>
 	</target>
 
@@ -96,7 +96,15 @@
 		<delete dir="bin"></delete>
 	</target>
 
-	<target name="clean_all" depends="clean_bin,clean_logs,clean" description="Clean everything that is generated from source"></target>
+	<target name="clean_gen" description="Delete the sources generated from spec/ (lexer, parser, AST classes)">
+		<delete file="${pkg.dir}/Yylex.java"/>
+		<delete file="${pkg.dir}/MJParser.java"/>
+		<delete file="${pkg.dir}/sym.java"/>
+		<delete dir="${pkg.dir}/ast"/>
+		<delete file="spec/mjparser_astbuild.cup"/>
+	</target>
+
+	<target name="clean_all" depends="clean_bin,clean_logs,clean,clean_gen" description="Clean everything that is generated from source"></target>
 
 
 	<!-- ===== 4. Run ===== -->
